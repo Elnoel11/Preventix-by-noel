@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Scene 1: Story Intro — TechGuard Academy</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="styles.css">
+	<style>
+		/* Scene specific styles (kept minimal, uses existing tokens) */
+		.scene-hero {
+			min-height: 100vh;
+			background: url('lab.jpg') center/cover no-repeat fixed;
+			display: grid;
+			grid-template-rows: auto 1fr auto;
+			gap: 16px;
+		}
+		.scene-wrapper { backdrop-filter: blur(2px); }
+		.scene-header { text-align:center; padding: 16px; color: #fff; }
+		.scene-card {
+			max-width: 1100px;
+			margin: 0 auto;
+			background: transparent; /* remove text highlight */
+			border: none;
+			border-radius: 0;
+			padding: 10px;
+			color: #fff;
+			isolation: isolate;
+		}
+		.noel-portrait { width: 220px; height: auto; object-fit: contain; border-radius: 0; display:block; margin: 10px 0; border: 0; mix-blend-mode: normal; filter: none; }
+		.narration { font-size: 1.05rem; line-height: 1.6; }
+
+		/* Animated lineup */
+		.lineup { display: flex; align-items: flex-end; justify-content: center; gap: 16px; margin-top: 16px; flex-wrap: nowrap; }
+		.person { background: transparent; border-radius: 0; padding: 0; text-align: center; opacity: 0; transform: translateY(8px) scale(0.98); filter: none; }
+		.person img { width: 220px; height: auto; object-fit: contain; border-radius: 0; box-shadow: none; mix-blend-mode: normal; }
+		.person .name { margin-top: 6px; font-weight: 700; color: #fff; text-shadow: none; opacity: 0; }
+		.appear { animation: fadeUp .6s ease forwards; }
+		.appear .name { animation: labelIn .6s .25s ease forwards; }
+		.idle { animation: idleFloat 3s ease-in-out infinite; }
+
+		.intro-text { opacity: 0; transform: translateY(8px); }
+		.intro-text.show { animation: fadeUp .6s ease forwards; }
+
+		.actions { text-align: center; padding: 10px 0 24px; }
+		.begin-btn { appearance: none; border: 0; cursor: pointer; background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 700; box-shadow: 0 10px 24px rgba(102,126,234,.35); display: none; }
+		.begin-btn.show { display: inline-block; animation: fadeUp .5s ease forwards; }
+		.begin-btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+		.back-link { display:inline-block; margin-top: 10px; color: #fff; text-decoration: underline; }
+
+		@keyframes fadeUp { from { opacity: 0; transform: translateY(10px) scale(0.98);} to { opacity: 1; transform: translateY(0) scale(1);} }
+		@keyframes labelIn { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: translateY(0);} }
+		@keyframes idleFloat { 0%,100% { transform: translateY(0);} 50% { transform: translateY(-6px);} }
+	</style>
+</head>
+<body>
+	<section class="scene-hero">
+		<header class="scene-header">
+			<h1>Scene 1: Story Intro</h1>
+		</header>
+
+		<div class="scene-card scene-wrapper">
+			<h2>Meet Noel — The Narrator</h2>
+			<img src="noel.jpg" alt="Noel — narrator" class="noel-portrait">
+			<p class="narration"><strong>Noel:</strong> “Cadets, the Central Computer Core is unstable. You must learn preventive maintenance to save the academy.”</p>
+		</div>
+
+		<div class="scene-card">
+			<h2 id="introTitle" class="intro-text">Squad Briefing</h2>
+			<p id="introDesc" class="intro-text">Introducing your team for this quest:</p>
+			<div class="lineup">
+				<div id="p-julius" class="person">
+					<img src="julius.jpg" alt="Julius — main avatar" />
+					<div class="name">Julius (Main Avatar)</div>
+				</div>
+				<div id="p-lizbethe" class="person">
+					<img src="lizbethe.jpg" alt="Lizbethe — systems specialist" />
+					<div class="name">Lizbethe</div>
+				</div>
+				<div id="p-joanah" class="person">
+					<img src="joanah.jpg" alt="Joanah — diagnostics expert" />
+					<div class="name">Joanah</div>
+				</div>
+				<div id="p-william" class="person">
+					<img src="william.jpg" alt="William — maintenance strategist" />
+					<div class="name">William</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="actions">
+			<button id="beginBtn" class="begin-btn" onclick="location.href='lesson1.html'">Begin Lesson 1</button>
+			<br>
+			<a href="index.html" class="back-link">← Back to Dashboard</a>
+		</div>
+	</section>
+
+	<script>
+	(function(){
+		'use strict';
+		// total sequence <= 10s
+		const ids = ['p-julius','p-lizbethe','p-joanah','p-william'];
+		const startDelay = 1200; // after narration
+		const gap = 1200; // between characters
+		const introTitle = document.getElementById('introTitle');
+		const introDesc = document.getElementById('introDesc');
+		const beginBtn = document.getElementById('beginBtn');
+
+		setTimeout(()=> introTitle.classList.add('show'), startDelay - 400);
+		setTimeout(()=> introDesc.classList.add('show'), startDelay);
+
+		ids.forEach((id, i)=>{
+			setTimeout(()=>{
+				const el = document.getElementById(id);
+				if (!el) return;
+				el.classList.add('appear');
+				setTimeout(()=> el.classList.add('idle'), 700);
+			}, startDelay + i*gap);
+		});
+
+		const total = startDelay + gap*ids.length + 1500; // ~7.3s
+		setTimeout(()=> beginBtn.classList.add('show'), Math.min(total, 10000));
+	})();
+	</script>
+</body>
+</html>
+
+

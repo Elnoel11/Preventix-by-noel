@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preventix - Gamified Preventive Maintenance Platform</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Device Choice Overlay (shown once) -->
+    <div id="device-choice-overlay" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Select Device Experience</h2>
+                <button class="close-btn" onclick="hideDeviceChoice()">&times;</button>
+            </div>
+            <div class="modal-body" style="text-align:center;">
+                <p style="margin-bottom:16px;">Choose how you want to view the site:</p>
+                <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+                    <button class="auth-btn" style="max-width:220px;" onclick="selectDevice('desktop')">Desktop</button>
+                    <button class="auth-btn" style="max-width:220px;" onclick="selectDevice('mobile')">Mobile</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Login/Signup Interface -->
+    <div id="auth-container" class="auth-container">
+        <div class="auth-box">
+            <div class="logo">
+                <i class="fas fa-tools"></i>
+                <h1>Preventix</h1>
+                <p>Gamified Preventive Maintenance Platform</p>
+            </div>
+            
+            <!-- Intro description gate -->
+            <div id="auth-intro" class="auth-intro">
+                <p style="margin-bottom:16px; line-height:1.6;">
+                    Let's prevent and fix! This gamified learning platform redefines how students master preventive maintenance in Computer System Servicing—where every challenge is a step toward technical mastery. Developed by Noel Garin.
+                </p>
+                <button class="auth-btn" onclick="acknowledgeAuthIntro()">OK</button>
+            </div>
+            
+            <div id="auth-tabs" class="auth-tabs hidden">
+                <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+                <button class="tab-btn" onclick="switchTab('signup')">Sign Up</button>
+            </div>
+            
+            <form id="login-form" class="auth-form">
+                <div class="form-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="login-email" placeholder="Email" required>
+                </div>
+                <div class="form-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="login-password" placeholder="Password" required>
+                </div>
+                <button type="submit" class="auth-btn">Login</button>
+            </form>
+            
+            <form id="signup-form" class="auth-form">
+                <div class="form-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="signup-name" placeholder="Full Name" required>
+                </div>
+                <div class="form-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="signup-email" placeholder="Email" required>
+                </div>
+                <div class="form-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="signup-password" placeholder="Password" required>
+                </div>
+                <button type="submit" class="auth-btn">Sign Up</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard Interface -->
+    <div id="dashboard" class="dashboard hidden">
+        <header class="dashboard-header">
+            <div class="user-info">
+                <div class="avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="user-details">
+                    <h3 id="user-name">User Name</h3>
+                    <p id="user-level">Level 1</p>
+                </div>
+            </div>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </header>
+
+        <main class="dashboard-main">
+            <div class="welcome-section">
+                <h2>Welcome to Preventix!</h2>
+                <p>Master preventive maintenance through gamified learning</p>
+            </div>
+
+            <div class="features-grid">
+                <!-- Story Mode -->
+                <div class="feature-card" onclick="openStoryMode()">
+                    <div class="feature-icon">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <h3>Story Mode</h3>
+                    <p>Gamified learning modules on Preventive Maintenance</p>
+                    <div class="feature-details">
+                        <p>Interactive visual learning experience</p>
+                        <div class="progress-bar">
+                            <div class="progress" id="story-progress"></div>
+                        </div>
+                        <span class="progress-text" id="story-progress-text">0% Complete</span>
+                    </div>
+                </div>
+
+                <!-- Adventure Mode -->
+                <div class="feature-card" onclick="openAdventureMode()">
+                    <div class="feature-icon">
+                        <i class="fas fa-gamepad"></i>
+                    </div>
+                    <h3>Adventure Mode</h3>
+                    <p>Challenging scenarios for practice and mastery</p>
+                    <div class="feature-details">
+                        <div class="progress-bar">
+                            <div class="progress" id="adventure-progress"></div>
+                        </div>
+                        <span class="progress-text" id="adventure-progress-text">0% Complete</span>
+                    </div>
+                </div>
+
+                <!-- Rank -->
+                <div class="feature-card" onclick="openRank()">
+                    <div class="feature-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <h3>Rank</h3>
+                    <p>Progress and Stats</p>
+                    <div class="feature-details">
+                        <div class="stats">
+                            <div class="stat">
+                                <span class="stat-value" id="total-points">0</span>
+                                <span class="stat-label">Points</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value" id="current-level">1</span>
+                                <span class="stat-label">Level</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings -->
+                <div class="feature-card" onclick="openSettings()">
+                    <div class="feature-icon">
+                        <i class="fas fa-cog"></i>
+                    </div>
+                    <h3>Settings</h3>
+                    <p>Profile & Preferences</p>
+                    <div class="feature-details">
+                        <p>Customize your experience</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Story Mode Modal -->
+    <div id="story-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Story Mode</h2>
+                <button class="close-btn" onclick="closeModal('story-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="story-chapters">
+                    <div class="chapter" onclick="goToScene1()">
+                        <h3>Scene 1: Story Intro</h3>
+                        <p>Meet Noel and the TechGuard team. Begin your mission.</p>
+                        <div class="chapter-progress">
+                            <div class="progress-bar">
+                                <div class="progress" id="chapter1-progress"></div>
+                            </div>
+                            <span id="chapter1-text">0% Complete</span>
+                        </div>
+                    </div>
+                    <div class="chapter" onclick="startChapter(2)">
+                        <h3>Chapter 2: Maintenance Scheduling</h3>
+                        <p>Master the art of scheduling maintenance tasks</p>
+                        <div class="chapter-progress">
+                            <div class="progress-bar">
+                                <div class="progress" id="chapter2-progress"></div>
+                            </div>
+                            <span id="chapter2-text">0% Complete</span>
+                        </div>
+                    </div>
+                    <div class="chapter" onclick="startChapter(3)">
+                        <h3>Chapter 3: Equipment Inspection</h3>
+                        <p>Learn proper inspection techniques</p>
+                        <div class="chapter-progress">
+                            <div class="progress-bar">
+                                <div class="progress" id="chapter3-progress"></div>
+                            </div>
+                            <span id="chapter3-text">0% Complete</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Adventure Mode Modal -->
+    <div id="adventure-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Adventure Mode</h2>
+                <button class="close-btn" onclick="closeModal('adventure-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="adventure-scenarios">
+                    <div class="scenario" onclick="startScenario(1)">
+                        <h3>Scenario 1: Equipment Failure Prevention</h3>
+                        <p>Prevent equipment failure through proper maintenance</p>
+                        <div class="difficulty">Difficulty: Easy</div>
+                    </div>
+                    <div class="scenario" onclick="startScenario(2)">
+                        <h3>Scenario 2: Emergency Response</h3>
+                        <p>Handle emergency maintenance situations</p>
+                        <div class="difficulty">Difficulty: Medium</div>
+                    </div>
+                    <div class="scenario" onclick="startScenario(3)">
+                        <h3>Scenario 3: Complex System Maintenance</h3>
+                        <p>Manage maintenance for complex systems</p>
+                        <div class="difficulty">Difficulty: Hard</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rank Modal -->
+    <div id="rank-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Progress & Stats</h2>
+                <button class="close-btn" onclick="closeModal('rank-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="stats-overview">
+                    <div class="stat-card">
+                        <h3>Total Points</h3>
+                        <div class="stat-value" id="modal-total-points">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Current Level</h3>
+                        <div class="stat-value" id="modal-current-level">1</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Stories Completed</h3>
+                        <div class="stat-value" id="stories-completed">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Adventures Completed</h3>
+                        <div class="stat-value" id="adventures-completed">0</div>
+                    </div>
+                </div>
+                <div class="achievements">
+                    <h3>Achievements</h3>
+                    <div class="achievement-list" id="achievement-list">
+                        <div class="achievement locked">
+                            <i class="fas fa-star"></i>
+                            <span>First Steps - Complete your first chapter</span>
+                        </div>
+                        <div class="achievement locked">
+                            <i class="fas fa-trophy"></i>
+                            <span>Adventure Seeker - Complete your first scenario</span>
+                        </div>
+                        <div class="achievement locked">
+                            <i class="fas fa-crown"></i>
+                            <span>Master - Reach level 10</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Settings</h2>
+                <button class="close-btn" onclick="closeModal('settings-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h3>Profile Information</h3>
+                    <div class="profile-info">
+                        <div class="profile-avatar">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <div class="profile-details">
+                            <p><strong>Name:</strong> <span id="profile-name">User Name</span></p>
+                            <p><strong>Email:</strong> <span id="profile-email">user@example.com</span></p>
+                            <p><strong>Level:</strong> <span id="profile-level">1</span></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <h3>Language Preference</h3>
+                    <div class="language-selector">
+                        <label class="radio-option">
+                            <input type="radio" name="language" value="english" checked>
+                            <span>English</span>
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="language" value="tagalog">
+                            <span>Tagalog</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <h3>Audio Settings</h3>
+                    <div class="audio-settings">
+                        <label class="checkbox-option">
+                            <input type="checkbox" id="sound-effects" checked>
+                            <span>Sound Effects</span>
+                        </label>
+                        <label class="checkbox-option">
+                            <input type="checkbox" id="background-music" checked>
+                            <span>Background Music</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
